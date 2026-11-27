@@ -1,0 +1,57 @@
+# ===========================================================
+# panda-teleop-lab 저장소 루트용 .gitignore
+# Unity 프로젝트는 unity/<프로젝트 이름>/ 아래에 둔다
+# ===========================================================
+
+# Unity 자동 생성 폴더 (열 때마다 다시 만든다)
+/unity/*/[Ll]ibrary/
+/unity/*/[Tt]emp/
+/unity/*/[Oo]bj/
+/unity/*/[Bb]uild/
+/unity/*/[Bb]uilds/
+/unity/*/[Ll]ogs/
+/unity/*/[Uu]ser[Ss]ettings/
+/unity/*/[Mm]emoryCaptures/
+/unity/*/[Rr]ecordings/
+
+# Assets 안의 .meta는 무시하면 안 된다
+!/unity/*/[Aa]ssets/**/*.meta
+
+# Rider 자동 생성 플러그인
+/unity/*/[Aa]ssets/Plugins/Editor/JetBrains*
+
+# 자동 생성 솔루션·프로젝트 파일
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.tmp
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+ExportedObj/
+
+# 빌드 산출물
+*.apk
+*.aab
+*.unitypackage
+
+# IDE·OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 기록 데이터 (크다. 커밋하지 않는다)
+/data/
