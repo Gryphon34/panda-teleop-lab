@@ -3,7 +3,67 @@ guid: e16b7fd4701ec30499171a1ed87371b7
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Face636_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Feature017_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Feature018_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Feature019_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Feature022_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Feature023_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell001_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell002_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell003_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell009_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell010_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

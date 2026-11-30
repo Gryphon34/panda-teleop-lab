@@ -3,7 +3,47 @@ guid: 0cb22f2d04b22164395af7f5a07ed707
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Mirroring001_004_002
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Mirroring002_004_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Mirroring003_004_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Mirroring004_004_002
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Mirroring005_004_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Mirroring006_004_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Mirroring007_004_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Part__Mirroring_004_001
+    second: {fileID: 2100000, guid: 46b601a79c7165846981faff08d230e3, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
