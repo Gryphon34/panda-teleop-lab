@@ -50,15 +50,28 @@ public class PandaStand : MonoBehaviour
         for (int i = 0; i < joints.Length; i++)
         {
             float gravity = gravityForces[dofStarts[joints[i].index]];
-            float actual = joints[i].jointPosition[0];
-            float error = readyRad[i] - actual;
+            
             if (useGravityCompensation == false) gravity = 0;
             joints[i].jointForce = new ArticulationReducedSpace(gravity);
-
-            if (currentTime >= fixedTime) Debug.Log($"joint{i + 1} error {error:F4} gravity {gravity} tcpTransform {tcpTransform.position}");
-
-            if (i == joints.Length - 1  && currentTime >= fixedTime) currentTime = 0f;
         }
+        
+        if (currentTime >= fixedTime)
+        {
+            LogState(gravityForces);
+            currentTime = 0f;
+        }
+    }
+
+    private void LogState(List<float> gravity)
+    {
+        for (int i = 0; i < joints.Length; i++)
+        {
+            float actual = joints[i].jointPosition[0];
+            float error = readyRad[i] - actual;
+            Debug.Log($"joint{i + 1} error {error:F4}" +
+                      $" gravity {gravity[dofStarts[joints[i].index]]}");
+        }
+        Debug.Log($"tcpTransform {tcpTransform.position.y:F4}");
     }
 
     // 목표 각도를 rad으로 받아서, 드라이브에는 도로 넣는다.
