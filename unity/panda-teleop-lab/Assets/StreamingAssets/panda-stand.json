@@ -1,7 +1,5 @@
 ﻿{
-  "stiffness" : 600,
-  "damping" : 50,
-  "q_ready" : {
-    
-  }
+  "stiffnessNmprad" : 600,
+  "dampingNmsprad" : 50,
+  "qReadyRad" : [0, -0.7853982, 0, -2.3561945, 0, 1.5707964, 0.7853982]
 }
