@@ -6970,7 +6970,7 @@ MonoBehaviour:
   - {fileID: 1897243114}
   - {fileID: 119923877}
   - {fileID: 1243653478}
-  useGravityCompensation: 0
+  useGravityCompensation: 1
   tcpTransform: {fileID: 1530390828}
 --- !u!4 &2048490346
 Transform:

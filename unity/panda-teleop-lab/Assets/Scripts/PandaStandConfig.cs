@@ -1,3 +1,5 @@
+using UnityEngine;
+
 [System.Serializable]
 public class PandaStandConfig
 {
@@ -5,8 +7,11 @@ public class PandaStandConfig
     public float dampingNmsprad;
     public float[] qReadyRad;
 
-    private void Start()
+    public static PandaStandConfig Load()
     {
         string path = System.IO.Path.Combine(Application.streamingAssetsPath, "panda-stand.json");
+        string json = System.IO.File.ReadAllText(path);
+        
+        return JsonUtility.FromJson<PandaStandConfig>(json);
     }
 }
