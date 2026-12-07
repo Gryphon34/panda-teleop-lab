@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -18,6 +19,7 @@ public class PandaStand : MonoBehaviour
     private float currentTime = 0f;
     private float stiffness;
     private float damping;
+    
     private float[] qReadyRad;
 
     private void Start()
@@ -43,6 +45,8 @@ public class PandaStand : MonoBehaviour
 
             SetTargetRad(joints[i], qReadyRad[i]);
         }
+
+        StartCoroutine(MeasureNumericJacobian());
     }
 
     private void FixedUpdate()
@@ -77,6 +81,42 @@ public class PandaStand : MonoBehaviour
         Debug.Log($"tcpTransform {tcpTransform.position.y:F4}");
     }
 
+    private Vector3[] ComputeAnalyticJacobian()
+    {
+        Vector3[] columns = new Vector3[joints.Length];
+        Vector3 tcpPos = tcpTransform.position;
+
+        for (int i = 0; i < joints.Length; i++)
+        {
+            Vector3 pin = -joints[i].transform.up;
+            Vector3 jointPos = joints[i].transform.position;
+            columns[i] = Vector3.Cross(pin, tcpPos - jointPos);
+        }
+        return columns;
+    }
+
+    private IEnumerator MeasureNumericJacobian()
+    {
+        yield return new WaitForSeconds(2f);
+        
+        float deltaRad = 0.001f;
+        Vector3 p0 = tcpTransform.position;
+        Vector3[] analytic = ComputeAnalyticJacobian();
+        Vector3[] numeric = new Vector3[joints.Length];
+        for (int i = 0; i < joints.Length; i++)
+        {
+            joints[i].jointPosition = new ArticulationReducedSpace(qReadyRad[i] + deltaRad);
+            SetTargetRad(joints[i], qReadyRad[i] + deltaRad);
+            yield return new WaitForFixedUpdate();
+            Vector3 p1 = tcpTransform.position;
+            joints[i].jointPosition = new ArticulationReducedSpace(qReadyRad[i]);
+            SetTargetRad(joints[i], qReadyRad[i]);
+            numeric[i] = (p1 - p0) / deltaRad;
+        }
+
+        for (int i = 0; i < joints.Length; i++) Debug.Log($"joint{i+1} 해석 {analytic[i]:F6} 수치 {numeric[i]:F6}");
+    }
+    
     // 목표 각도를 rad으로 받아서, 드라이브에는 도로 넣는다.
     // 변환은 이 함수 안에서만 한다.
     private static void SetTargetRad(ArticulationBody joint, float targetRad)
