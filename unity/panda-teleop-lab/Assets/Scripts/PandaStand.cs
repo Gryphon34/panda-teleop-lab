@@ -10,6 +10,7 @@ public class PandaStand : MonoBehaviour
     [SerializeField] ArticulationBody[] joints;  // panda_link1 ~ panda_link7 (7개)
     [SerializeField] private bool useGravityCompensation = true;
     [SerializeField] private Transform tcpTransform;
+    [SerializeField] private Transform goal;
     
 
     private List<float> gravityForces = new List<float>();
@@ -21,6 +22,8 @@ public class PandaStand : MonoBehaviour
     private float damping;
     
     private float[] qReadyRad;
+    private float[] targetRad;
+    private bool poseApplied = false;                                // ★
 
     private void Start()
     {
@@ -29,6 +32,8 @@ public class PandaStand : MonoBehaviour
         stiffness = config.stiffnessNmprad;
         damping = config.dampingNmsprad;
         qReadyRad = config.qReadyRad;
+        
+        targetRad = (float[])qReadyRad.Clone();
         
         root.immovable = true;
         root.GetDofStartIndices(dofStarts);
@@ -46,11 +51,13 @@ public class PandaStand : MonoBehaviour
             SetTargetRad(joints[i], qReadyRad[i]);
         }
 
-        StartCoroutine(MeasureNumericJacobian());
+        //StartCoroutine(MeasureNumericJacobian());
     }
 
     private void FixedUpdate()
     {
+        float lambda = 0.01f;
+
         currentTime += Time.fixedDeltaTime;
         root.GetJointGravityForces(gravityForces);
 
@@ -61,7 +68,24 @@ public class PandaStand : MonoBehaviour
             if (useGravityCompensation == false) gravity = 0;
             joints[i].jointForce = new ArticulationReducedSpace(gravity);
         }
-        
+        // IK (DLS): θ = 칸 × Δp ÷ (칸² + λ²)
+        if (poseApplied)                                             // ★
+        {
+            Vector3[] columns = ComputeAnalyticJacobian();
+            Vector3 deltaP = goal.position - tcpTransform.position;
+            Matrix4x4 denominator = BuildDenominator(columns, lambda);
+            Vector3 y = ComputeY(denominator, deltaP);
+            float[] thetas = ComputeTheta(columns, y);
+
+            for (int i = 0; i < joints.Length; i++)
+            {
+                targetRad[i] =joints[i].jointPosition[0] + thetas[i];
+                SetTargetRad(joints[i], targetRad[i]);
+            }
+        }
+        // 첫 FixedUpdate 뒤 물리 스텝이 지나야 Start에서 놓은 q_ready가 Transform에 반영된다
+        poseApplied = true;                                          // ★
+
         if (currentTime >= fixedTime)
         {
             LogState(gravityForces);
@@ -95,11 +119,50 @@ public class PandaStand : MonoBehaviour
         return columns;
     }
 
+    private Matrix4x4 BuildDenominator(Vector3[] analytic, float lambda)
+    {
+        Matrix4x4 table = Matrix4x4.zero;
+        for (int i = 0; i < analytic.Length; i++)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                for (int j = 0; j < 3; j++)
+                {
+                    table[k, j] += analytic[i][k] * analytic[i][j];
+                }
+            }
+        }
+
+        for (int d = 0; d < 3; d++)
+        {
+            table[d, d] += lambda*lambda;
+        }
+
+        table[3, 3] = 1;
+        
+        return table;
+    }
+
+    private Vector3 ComputeY(Matrix4x4 denominator, Vector3 deltaP)
+    {
+        return denominator.inverse.MultiplyVector(deltaP);
+    }
+
+    private float[] ComputeTheta(Vector3[] columns, Vector3 y)
+    {
+        float [] thetas = new float[columns.Length];
+        for (int i = 0; i < columns.Length; i++)
+        {
+            thetas[i] = Vector3.Dot(columns[i], y);
+        }
+        return thetas;
+    }
+
     private IEnumerator MeasureNumericJacobian()
     {
         yield return new WaitForSeconds(2f);
         
-        float deltaRad = 0.001f;
+        float deltaRad = 0.01f;
         Vector3 p0 = tcpTransform.position;
         Vector3[] analytic = ComputeAnalyticJacobian();
         Vector3[] numeric = new Vector3[joints.Length];
