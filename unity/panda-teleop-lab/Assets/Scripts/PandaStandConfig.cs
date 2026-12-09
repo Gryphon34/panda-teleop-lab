@@ -6,6 +6,7 @@ public class PandaStandConfig
     public float stiffnessNmprad;
     public float dampingNmsprad;
     public float[] qReadyRad;
+    public float lambda;
 
     public static PandaStandConfig Load()
     {

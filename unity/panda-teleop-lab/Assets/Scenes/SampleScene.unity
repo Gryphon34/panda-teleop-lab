@@ -6343,6 +6343,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e16b7fd4701ec30499171a1ed87371b7, type: 3}
   m_PrefabInstance: {fileID: 1767504933}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1810061025
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1810061027}
+  - component: {fileID: 1810061026}
+  m_Layer: 0
+  m_Name: ReachTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1810061026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810061025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02941580e08740d2bd0024ef0424ca20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReachTest
+  tcpTransform: {fileID: 1530390828}
+  goalTransform: {fileID: 612192291}
+--- !u!4 &1810061027
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1810061025}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.33374, y: -0, z: 0.94737}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1831118197
 GameObject:
   m_ObjectHideFlags: 8
@@ -7135,3 +7181,4 @@ SceneRoots:
   - {fileID: 1463783272}
   - {fileID: 2048490346}
   - {fileID: 612192291}
+  - {fileID: 1810061027}

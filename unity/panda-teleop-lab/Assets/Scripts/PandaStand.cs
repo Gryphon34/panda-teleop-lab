@@ -20,6 +20,7 @@ public class PandaStand : MonoBehaviour
     private float currentTime = 0f;
     private float stiffness;
     private float damping;
+    private float lambda;
     
     private float[] qReadyRad;
     private float[] targetRad;
@@ -32,6 +33,7 @@ public class PandaStand : MonoBehaviour
         stiffness = config.stiffnessNmprad;
         damping = config.dampingNmsprad;
         qReadyRad = config.qReadyRad;
+        lambda = config.lambda;
         
         targetRad = (float[])qReadyRad.Clone();
         
@@ -56,8 +58,6 @@ public class PandaStand : MonoBehaviour
 
     private void FixedUpdate()
     {
-        float lambda = 0.01f;
-
         currentTime += Time.fixedDeltaTime;
         root.GetJointGravityForces(gravityForces);
 
