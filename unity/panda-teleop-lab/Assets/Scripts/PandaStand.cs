@@ -24,11 +24,20 @@ public class PandaStand : MonoBehaviour
     
     private float[] qReadyRad;
     private float[] targetRad;
+    private float[] thetas;
+    private Vector3[] pins;
+    private Vector3[] jointPositions;
+    private Vector3[] columns;
     private bool poseApplied = false;                                // ★
 
     private void Start()
     {
         PandaStandConfig config = PandaStandConfig.Load();
+        
+        columns = new Vector3[joints.Length];
+        thetas = new float[joints.Length];
+        pins = new Vector3[joints.Length];
+        jointPositions =  new Vector3[joints.Length];
         
         stiffness = config.stiffnessNmprad;
         damping = config.dampingNmsprad;
@@ -71,11 +80,12 @@ public class PandaStand : MonoBehaviour
         // IK (DLS): θ = 칸 × Δp ÷ (칸² + λ²)
         if (poseApplied)                                             // ★
         {
-            Vector3[] columns = ComputeAnalyticJacobian();
+            ReadJointAxes();
+            ComputeAnalyticJacobian(tcpTransform.position, columns, pins, jointPositions );
             Vector3 deltaP = goal.position - tcpTransform.position;
             Matrix4x4 denominator = BuildDenominator(columns, lambda);
             Vector3 y = ComputeY(denominator, deltaP);
-            float[] thetas = ComputeTheta(columns, y);
+            ComputeTheta(columns, thetas,y);
 
             for (int i = 0; i < joints.Length; i++)
             {
@@ -105,21 +115,28 @@ public class PandaStand : MonoBehaviour
         Debug.Log($"tcpTransform {tcpTransform.position.y:F4}");
     }
 
-    private Vector3[] ComputeAnalyticJacobian()
+    private void ReadJointAxes()
     {
-        Vector3[] columns = new Vector3[joints.Length];
-        Vector3 tcpPos = tcpTransform.position;
-
-        for (int i = 0; i < joints.Length; i++)
+        for (int i = 0; i < pins.Length; i++)
         {
-            Vector3 pin = -joints[i].transform.up;
-            Vector3 jointPos = joints[i].transform.position;
-            columns[i] = Vector3.Cross(pin, tcpPos - jointPos);
+            jointPositions[i] = joints[i].transform.position;
+            pins[i] = -joints[i].transform.up; // 임포트한 Panda의 관절 회전축은 -up 방향
         }
-        return columns;
     }
 
-    private Matrix4x4 BuildDenominator(Vector3[] analytic, float lambda)
+    private static void ComputeAnalyticJacobian(Vector3 tcpPosition, Vector3[] columns, Vector3[] pins, Vector3[] jointPositions)
+    {
+        Vector3 tcpPos = tcpPosition;
+
+        for (int i = 0; i < jointPositions.Length; i++)
+        {
+            Vector3 pin = pins[i];
+            Vector3 jointPos = jointPositions[i];
+            columns[i] = Vector3.Cross(pin, tcpPos - jointPos);
+        }
+    }
+
+    private static Matrix4x4 BuildDenominator(Vector3[] analytic, float lambda)
     {
         Matrix4x4 table = Matrix4x4.zero;
         for (int i = 0; i < analytic.Length; i++)
@@ -143,19 +160,17 @@ public class PandaStand : MonoBehaviour
         return table;
     }
 
-    private Vector3 ComputeY(Matrix4x4 denominator, Vector3 deltaP)
+    private static Vector3 ComputeY(Matrix4x4 denominator, Vector3 deltaP)
     {
         return denominator.inverse.MultiplyVector(deltaP);
     }
 
-    private float[] ComputeTheta(Vector3[] columns, Vector3 y)
+    private static void ComputeTheta(Vector3[] columns, float[] thetas,Vector3 y)
     {
-        float [] thetas = new float[columns.Length];
         for (int i = 0; i < columns.Length; i++)
         {
             thetas[i] = Vector3.Dot(columns[i], y);
         }
-        return thetas;
     }
 
     private IEnumerator MeasureNumericJacobian()
@@ -164,7 +179,9 @@ public class PandaStand : MonoBehaviour
         
         float deltaRad = 0.01f;
         Vector3 p0 = tcpTransform.position;
-        Vector3[] analytic = ComputeAnalyticJacobian();
+        ReadJointAxes();
+        ComputeAnalyticJacobian(tcpTransform.position, columns, pins, jointPositions);
+        Vector3[] analytic = (Vector3[])columns.Clone();
         Vector3[] numeric = new Vector3[joints.Length];
         for (int i = 0; i < joints.Length; i++)
         {
@@ -187,5 +204,12 @@ public class PandaStand : MonoBehaviour
         ArticulationDrive drive = joint.xDrive;
         drive.target = targetRad * Mathf.Rad2Deg;
         joint.xDrive = drive;
+    }
+
+    private static void SetTargetMeter(ArticulationBody finger, float targetMeter)
+    {
+        ArticulationDrive drive = finger.xDrive;    
+        drive.target = targetMeter;
+        finger.xDrive = drive;
     }
 }
