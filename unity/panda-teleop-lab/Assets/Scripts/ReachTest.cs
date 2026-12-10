@@ -21,10 +21,11 @@ public class ReachTest: MonoBehaviour
     private void Start()
     {
         startGoal = goalTransform.position;
-        goalTransform.position = startGoal + offsets[0];
+        //goalTransform.position = startGoal + offsets[0];   // 그리퍼 측정 중 잠시 끔
     }
 
-    private void FixedUpdate()
+    // 그리퍼 측정 중 잠시 끔: 이름을 바꿔 Unity가 부르지 않게 함. 되돌릴 때 FixedUpdate로
+    private void FixedUpdateOff()
     {
         Vector3 movePosition = tcpTransform.position - prevTransform;
         

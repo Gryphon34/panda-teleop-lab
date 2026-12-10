@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 
 public class GoalKeyboard : MonoBehaviour
 {
+    public Gripper gripper;
     public Transform goalTransform;
     public float speed = 0.1f;
 
@@ -19,5 +20,7 @@ public class GoalKeyboard : MonoBehaviour
         Vector3 dir = new Vector3(x, y, z);
 
         goalTransform.position += speed * dir * Time.deltaTime;
+
+        gripper.Grip(SimpleInput.GetKey(Key.Space));
     }
 }

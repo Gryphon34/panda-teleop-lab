@@ -1,0 +1,5 @@
+﻿{
+  "gripForceN" : 35,
+  "dampingNspm" : 700,
+  "contactOffsetM" : 0.001
+}

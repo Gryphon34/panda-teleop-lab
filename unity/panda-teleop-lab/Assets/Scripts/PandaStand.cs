@@ -98,7 +98,7 @@ public class PandaStand : MonoBehaviour
 
         if (currentTime >= fixedTime)
         {
-            LogState(gravityForces);
+            //LogState(gravityForces);   // 그리퍼 측정 중 잠시 끔
             currentTime = 0f;
         }
     }
