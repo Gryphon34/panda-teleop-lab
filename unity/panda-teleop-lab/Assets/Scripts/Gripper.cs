@@ -41,6 +41,8 @@ public class Gripper : MonoBehaviour
         {
             finger1.jointForce = new ArticulationReducedSpace(-gripForceN);
             finger2.jointForce = new ArticulationReducedSpace(-gripForceN);
+            Debug.Log($"시간: {Time.fixedTime} f1: {finger1.jointPosition[0]:F4}" +
+                      $" f2: {finger2.jointPosition[0]:F4}");
         }
         else
         {
@@ -48,7 +50,7 @@ public class Gripper : MonoBehaviour
             finger2.jointForce = new ArticulationReducedSpace(gripForceN);
         }
         
-        Debug.Log($"시간: {Time.fixedTime} f1: {finger1.jointPosition[0]:F4} f2: {finger2.jointPosition[0]:F4}");
+        
     }
     public void Grip(bool isPressed)
     {
