@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panda 조종 공부 책</title>
+<meta name="claude:search" content="로봇팔 원격 조종 프로젝트에서 배운 개념과 공식을 장별로 모은 공부 노트. 장마다 한 줄 정의, 식, 숫자 예, 그림, 코드 위치, 헷갈렸던 점이 있다. 위쪽 노선도에서 지금 어디까지 왔는지 보고 장으로 바로 간다. 교과서, 요약 노트, 치트시트 같은 페이지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분한 교과서. 정의 → 식 → 숫자 예 → 그림, 말은 짧게
+   IDEA: 공학 노트 한 권 + 맨 앞의 노선도(지금 여기 표시)
+   PICTURE: 12개 역 노선도, 장마다 손으로 그린 듯한 도면 SVG
+   COLOUR and TYPE: 돌색 바탕, 흰 지면, 벽돌색 강조 하나. Schibsted Grotesk + Noto Sans KR, 식은 JetBrains Mono
+   LAYOUT: 한 열 760px 지면, 위쪽 노선도, 장 링크 줄, 장마다 같은 틀 */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#171412,#ece7e0);--mute:light-dark(#5f5850,#a69e94);--acc:light-dark(#c8371e,#ec6a4b);--line:light-dark(#d3cdc5,#3a3531);--eq:light-dark(#f3f0eb,#1a1815);--ok:light-dark(#2f5d46,#7fc3a0);--warn:light-dark(#8a5a00,#e0b25a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Schibsted Grotesk","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.08;margin:0 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;line-height:1.2;margin:0;font-weight:700}
+h3{font-size:17px;margin:22px 0 6px}
+.lede{color:var(--mute);max-width:62ch;margin:0}
+.map{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+.map svg{display:block;width:100%;height:auto;color:var(--ink)}
+.map ol{display:none;margin:0;padding-left:1.6em}
+.map a{color:inherit}
+.map .here{fill:var(--acc)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--bg);border-block:1px solid var(--line)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);min-height:40px;display:flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--acc);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.ch{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:clamp(18px,3vw,34px);margin:0 auto 22px;max-width:820px}
+.part{max-width:820px;margin:34px auto 12px;font-size:15px;color:var(--mute);font-weight:600}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:12px}
+.n{font:700 15px "JetBrains Mono",monospace;color:var(--acc)}
+.st{font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.st.ok{color:var(--ok)}.st.rc{color:var(--warn)}.st.me{color:var(--mute)}.st.nw{color:var(--acc)}
+.one{font-size:18px;font-weight:600;margin:0 0 12px}
+.eq{background:var(--eq);border-left:3px solid var(--acc);padding:12px 16px;margin:12px 0;font:15.5px/1.7 "JetBrains Mono","Noto Sans KR",monospace;overflow-x:auto;white-space:pre}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+figure{margin:16px 0}
+figure svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;color:var(--ink)}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px;text-align:center}
+code{font:14px "JetBrains Mono",monospace;background:var(--eq);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.code{font-size:15px;color:var(--mute)}
+.trap{border:1px dashed var(--line);border-radius:6px;padding:10px 14px;margin-top:14px;font-size:15px}
+.trap b{color:var(--acc)}
+.trap ul{margin:6px 0 0;padding-left:1.2em}
+.note{font-size:14px;color:var(--mute)}
+.acc{color:var(--acc)}
+.svgacc{stroke:var(--acc);fill:none}
+.svgaccf{fill:var(--acc)}
+.mute{color:var(--mute)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:600px){.map svg{display:none}.map ol{display:block}table{font-size:13px}.eq{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band"><div class="wrap">
+<h1>Panda 조종 공부 책</h1>
+<p class="lede">panda-teleop-lab에서 지금까지 배운 개념과 공식을 순서대로 모았다. 장마다 <b>한 줄 정의 → 식 → 숫자 예 → 그림 → 코드 → 헷갈렸던 점</b> 순서다. 숫자는 수업 때 직접 풀거나 잰 값이다.</p>
+
+<div class="map">
+<svg viewBox="0 0 910 250" role="img" aria-label="노선도: 1 좌표에서 시작해 11 방향 오차까지 왔고, 12 각속도가 다음이다">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<path d="M80 70H830 C890 70 890 190 830 190 H230" fill="none" stroke="currentColor" stroke-width="5"/>
+<path d="M230 190H80" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="7 7"/>
+<g font-size="14" text-anchor="middle" fill="currentColor">
+<a href="#c1"><circle cx="80" cy="70" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="3"/><text x="80" y="75" font-size="12" font-weight="700">1</text><text x="80" y="108">좌표·단위</text></a>
+<a href="#c2"><circle cx="230" cy="70" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="3"/><text x="230" y="75" font-size="12" font-weight="700">2</text><text x="230" y="108">관절 드라이브</text></a>
+<a href="#c3"><circle cx="380" cy="70" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="3"/><text x="380" y="75" font-size="12" font-weight="700">3</text><text x="380" y="108">중력 보상</text></a>
+<a href="#c4"><circle cx="530" cy="70" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="3"/><text x="530" y="75" font-size="12" font-weight="700">4</text><text x="530" y="108">2D·3D 회전</text></a>
+<a href="#c5"><circle cx="680" cy="70" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="3"/><text x="680" y="75" font-size="12" font-weight="700">5</text><text x="680" y="108">쿼터니언</text></a>
+<a href="#c6"><circle cx="830" cy="70" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="3"/><text x="830" y="75" font-size="12" font-weight="700">6</text><text x="830" y="108">정기구학</text></a>
+<a href="#c7"><circle cx="830" cy="190" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="3"/><text x="830" y="195" font-size="12" font-weight="700">7</text><text x="830" y="228">중력 토크</text></a>
+<a href="#c8"><circle cx="680" cy="190" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="3"/><text x="680" y="195" font-size="12" font-weight="700">8</text><text x="680" y="228">자코비안</text></a>
+<a href="#c9"><circle cx="530" cy="190" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="3"/><text x="530" y="195" font-size="12" font-weight="700">9</text><text x="530" y="228">DLS IK</text></a>
+<a href="#c10"><circle cx="380" cy="190" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="3"/><text x="380" y="195" font-size="12" font-weight="700">10</text><text x="380" y="228">그리퍼</text></a>
+<a href="#c11"><circle cx="230" cy="190" r="16" class="here"/><text x="230" y="195" font-size="12" font-weight="700" fill="#fff">11</text><text x="230" y="228" font-weight="700" class="svgaccf">방향 오차 · 지금</text></a>
+<a href="#c12"><circle cx="80" cy="190" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><text x="80" y="195" font-size="12">12</text><text x="80" y="228">각속도 · 다음</text></a>
+</g>
+</svg>
+<ol>
+<li><a href="#c1">좌표·단위</a></li><li><a href="#c2">관절 드라이브</a></li><li><a href="#c3">중력 보상</a></li><li><a href="#c4">2D·3D 회전</a></li><li><a href="#c5">쿼터니언</a></li><li><a href="#c6">정기구학</a></li><li><a href="#c7">중력 토크</a></li><li><a href="#c8">자코비안</a></li><li><a href="#c9">DLS IK</a></li><li><a href="#c10">그리퍼</a></li><li class="acc"><a href="#c11"><b>방향 오차 (지금 여기)</b></a></li><li><a href="#c12">각속도 · 다음에 배울 것</a></li>
+</ol>
+</div>
+<p class="note">표시: <span class="st ok">배움·증명</span> 직접 풀거나 증명함 · <span class="st rc">레시피만</span> 쓰는 법만 앎, 증명은 미룸 · <span class="st me">측정</span> 잰 결과 · <span class="st nw">오늘</span> 12/10 수업</p>
+</div></header>
+
+<nav class="scroll" aria-label="장 목록">
+<a href="#c1">1 좌표</a><a href="#c2">2 드라이브</a><a href="#c3">3 중력 보상</a><a href="#c4">4 회전</a><a href="#c5">5 쿼터니언</a><a href="#c6">6 정기구학</a><a href="#c7">7 중력 토크</a><a href="#c8">8 자코비안</a><a href="#c9">9 DLS IK</a><a href="#c10">10 그리퍼</a><a href="#c11">11 방향 오차</a><a href="#c12">12 다음</a>
+</nav>
+
+<main class="band">
+
+<p class="part">1부. 관절 하나를 세우기</p>
+
+<section class="ch" id="c1">
+<div class="hd"><span class="n">1</span><h2>좌표 기준과 단위</h2><span class="st ok">배움</span></div>
+<p class="one">같은 방향도 URDF와 Unity는 이름이 다르다. 좌표를 말할 때는 기준부터 밝힌다.</p>
+<figure>
+<svg viewBox="0 0 560 230" role="img" aria-label="URDF는 x 앞, y 왼쪽, z 위. Unity는 z 앞, x 오른쪽, y 위">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g stroke="currentColor" stroke-width="2.5" marker-end="url(#a1)">
+<line x1="140" y1="160" x2="140" y2="50"/><line x1="140" y1="160" x2="210" y2="110"/><line x1="140" y1="160" x2="50" y2="160"/>
+<line x1="420" y1="160" x2="420" y2="50"/><line x1="420" y1="160" x2="490" y2="110"/><line x1="420" y1="160" x2="510" y2="160"/>
+</g>
+<g fill="currentColor" font-size="14">
+<text x="148" y="56">z 위</text><text x="214" y="106">x 앞</text><text x="48" y="150">y 왼쪽</text>
+<text x="428" y="56">y 위</text><text x="494" y="106">z 앞</text><text x="470" y="182">x 오른쪽</text>
+<text x="140" y="212" text-anchor="middle" font-weight="700">URDF·ROS (오른손)</text>
+<text x="420" y="212" text-anchor="middle" font-weight="700">Unity (왼손)</text>
+</g>
+</svg>
+<figcaption>같은 몸의 방향(위·앞·옆)에 붙은 이름이 다르다. 옆 방향이 반대라서 거울이 하나 들어간다.</figcaption>
+</figure>
+<div class="eq">URDF (x, y, z)  →  Unity (−y, z, x)
+예: 앞 1 m 공  URDF (1, 0, 0) = Unity (0, 0, 1)</div>
+<table class="stack"><thead><tr><th>기준</th><th>방향</th><th>쓰는 곳</th></tr></thead><tbody>
+<tr><td>2D 수업 평면</td><td>x 오른쪽, y 위, 반시계 +</td><td>손 계산(정기구학, 중력 토크, 2D 자코비안)</td></tr>
+<tr><td>URDF</td><td>x 앞, y 왼쪽, z 위, 원점 = 받침대 바닥 중심</td><td>모델 파일, 관절 축 <code>axis</code></td></tr>
+<tr><td>Unity 월드</td><td>x 오른쪽, y 위, z 앞(로봇은 +z를 봄)</td><td>코드의 <code>transform.position</code>, IK 계산</td></tr>
+</tbody></table>
+<table class="stack"><thead><tr><th>값</th><th>단위</th></tr></thead><tbody>
+<tr><td>인스펙터 <code>xDrive.target</code></td><td>도</td></tr>
+<tr><td><code>jointPosition</code>, 우리 코드, 기록 데이터</td><td>rad</td></tr>
+<tr><td>stiffness, damping</td><td>rad 기준 (N·m/rad)</td></tr>
+</tbody></table>
+<p class="code">코드: 도로 바꾸는 곳은 <code>SetTargetRad</code> 안 한 곳뿐 (<code>targetRad * Mathf.Rad2Deg</code>). 180° = π ≈ 3.14 rad.</p>
+<div class="trap"><b>헷갈렸던 점</b><ul>
+<li><code>ToUnityPosition</code>은 회전이 아니라 같은 점을 두 언어로 부르는 번역이다. 마이너스 하나가 오른손 ↔ 왼손 거울이다.</li>
+<li><code>position</code>은 월드 좌표, 인스펙터와 <code>localPosition</code>은 부모 기준이다. 오차와 중력 값은 좌표가 아니라 관절 값이다.</li>
+</ul></div>
+</section>
+
+<section class="ch" id="c2">
+<div class="hd"><span class="n">2</span><h2>관절 드라이브: stiffness, damping, 감쇠비</h2><span class="st ok">배움·직접 잼</span></div>
+<p class="one">관절 모터는 용수철(stiffness)과 브레이크(damping)다.</p>
+<div class="eq">관절 힘 = k × (목표 − 각도) − c × 속도
+처짐 ≈ 중력 토크 ÷ k
+감쇠비 ζ = c ÷ (2·√(k·m))   ζ&lt;1 출렁, =1 딱 맞게, &gt;1 느림</div>
+<figure>
+<svg viewBox="0 0 540 250" role="img" aria-label="손 계산: damping 0이면 0과 20 사이를 계속 오가고, 0.5면 출렁이며 10에 멈춘다">
+<g stroke="currentColor" stroke-width="1" opacity=".45"><line x1="40" y1="210" x2="510" y2="210"/><line x1="40" y1="30" x2="40" y2="210"/></g>
+<line x1="40" y1="120" x2="510" y2="120" stroke="currentColor" stroke-dasharray="4 4" opacity=".6"/>
+<polyline fill="none" stroke="currentColor" stroke-width="2.5" points="40,210 85,120 130,30 175,30 220,120 265,210 310,210 355,120 400,30 445,30 490,120"/>
+<polyline class="svgacc" stroke-width="3" points="40,210 85,120 130,75 175,97.5 220,131 265,137 310,123 355,113 400,115 445,121 490,123"/>
+<g fill="currentColor" font-size="13">
+<text x="34" y="124" text-anchor="end">10</text><text x="34" y="34" text-anchor="end">20</text><text x="34" y="214" text-anchor="end">0</text>
+<text x="275" y="240" text-anchor="middle">스텝 (dt = 1)</text>
+<text x="182" y="24">c = 0: 영원히 0~20</text>
+<text x="300" y="152" class="svgaccf">c = 0.5: 출렁이며 10에 멈춤</text>
+</g>
+</svg>
+<figcaption>수업 2 손 계산 (k = 1, m = 1, 목표 10). damping이 없으면 속도를 깎는 것이 없어 멈추지 않는다.</figcaption>
+</figure>
+<table><thead><tr><th>측정 (수업 1, 10)</th><th class="r">예측</th><th class="r">실측</th></tr></thead><tbody>
+<tr><td>stiffness 10000 → 5000, 처짐</td><td class="r">2.4 mm</td><td class="r">2.414 mm</td></tr>
+<tr><td>damping 100 → 10, 처짐</td><td class="r">더 처짐 (틀림)</td><td class="r">1.208 mm</td></tr>
+<tr><td>stiffness 600, 보상 없음, tcp 처짐</td><td class="r">20.6 mm</td><td class="r">19.8 mm</td></tr>
+</tbody></table>
+<h3>스텝과 반복</h3>
+<p>스텝 = <code>FixedUpdate</code> 한 번 = 0.02 s. 반복(솔버) = 그 안에서 시계를 멈추고 힘 숫자만 여러 번 다듬는 것. 실제 세상에는 반복이 없다.</p>
+<p>명시적(실제 제어기): 지금 상태로 힘을 정해 dt 동안 그대로. 암시적(Unity): 스텝 끝에서도 맞는 힘을 푼다. 2° 계단 첫 스텝에서 명시적이면 349 N·m로 15°까지 튀고, Unity는 26.6 N·m.</p>
+<p class="code">결정: <code>libfranka</code> 게인 k 600, c 50 + 중력 보상 + 반복 24.</p>
+<div class="trap"><b>헷갈렸던 점</b><ul>
+<li>damping은 멈춘 위치를 바꾸지 않는다. 멈추면 속도가 0이라 브레이크 항이 0이다. damping은 가는 과정을 정한다.</li>
+<li>0~1 사이에서 보는 건 c가 아니라 ζ다. 힘 한계(87 N·m)에 걸리면 ζ 공식이 안 맞는다(수업 3: 오버슈트 31%).</li>
+<li>토크는 미는 쪽(힘 × 거리), 관성은 버티는 쪽(질량 × 거리²).</li>
+</ul></div>
+</section>
+
+<section class="ch" id="c3">
+<div class="hd"><span class="n">3</span><h2>중력 보상</h2><span class="st ok">배움·직접 잼</span></div>
+<p class="one">팔 무게만큼의 토크를 제어기가 미리 더해 주면, 용수철은 늘어날 필요가 없다.</p>
+<div class="eq">멈춘 상태:  k × 오차 = 중력 토크
+보상:  jointForce = GetJointGravityForces 값 (매 스텝)</div>
+<table><thead><tr><th>관절 (q_ready)</th><th class="r">보상 없음 오차 (rad)</th><th class="r">600 × 오차</th><th class="r">Unity 중력 값</th></tr></thead><tbody>
+<tr><td>j4</td><td class="r">0.0370</td><td class="r">22.2</td><td class="r">22.03</td></tr>
+<tr><td>j6</td><td class="r">0.0037</td><td class="r">2.22</td><td class="r">2.28</td></tr>
+<tr><td>보상 켬</td><td class="r">7개 모두 0.0000</td><td></td><td></td></tr>
+</tbody></table>
+<p class="code">코드: <code>PandaStand.cs</code> 71줄 <code>GetJointGravityForces</code>, 78줄 <code>jointForce</code>. 칸 자리는 <code>dofStarts[joints[i].index]</code>로 찾는다.</p>
+<div class="trap"><b>헷갈렸던 점</b><ul>
+<li>중력 리스트는 9칸(회전 7 + 손가락 2)이고 순서는 Unity가 정한다. <code>gravity[i]</code>로 읽으면 오류 없이 엉뚱한 관절 값을 읽는다.</li>
+<li>자세가 바뀌면 중력 토크도 바뀐다. 그래서 <code>Start</code>가 아니라 매 <code>FixedUpdate</code>에서 부른다.</li>
+</ul></div>
+</section>
+
+<p class="part">2부. 회전</p>
+
+<section class="ch" id="c4">
+<div class="hd"><span class="n">4</span><h2>2D 회전, 회전행렬, 3D 축 회전</h2><span class="st ok">배움·증명</span></div>
+<p class="one">돌려도 칸 수(x칸, y칸)는 그대로고, 동쪽·북쪽 화살표만 바뀐다.</p>
+<figure>
+<svg viewBox="0 0 360 240" role="img" aria-label="30도 돌리면 동쪽 화살표 1,0은 cos, sin으로, 북쪽 화살표 0,1은 마이너스 sin, cos으로 간다">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<path d="M290 180 A120 120 0 0 0 170 60" fill="none" stroke="currentColor" opacity=".3"/>
+<g stroke="currentColor" stroke-width="2" opacity=".55" marker-end="url(#a2)"><line x1="170" y1="180" x2="290" y2="180"/><line x1="170" y1="180" x2="170" y2="60"/></g>
+<g class="svgacc" stroke-width="3" marker-end="url(#a2)"><line x1="170" y1="180" x2="273.9" y2="120"/><line x1="170" y1="180" x2="110" y2="76.1"/></g>
+<g fill="currentColor" font-size="13">
+<text x="294" y="196">(1, 0)</text><text x="176" y="56">(0, 1)</text>
+<text x="278" y="114" class="svgaccf">(cos θ, sin θ)</text>
+<text x="20" y="72" class="svgaccf">(−sin θ, cos θ)</text>
+<text x="210" y="172">θ</text>
+</g>
+</svg>
+<figcaption>θ = 30°: 동쪽 (0.866, 0.5), 북쪽 (−0.5, 0.866). 행렬의 세로줄이 바로 이 두 화살표다.</figcaption>
+</figure>
+<div class="eq">x' = x·cos θ − y·sin θ
+y' = x·sin θ + y·cos θ
+R(θ) = [[cos θ, −sin θ], [sin θ, cos θ]]     세로줄 = 축이 가는 곳
+R(a)·R(b) = R(a+b)     오른쪽 행렬이 먼저</div>
+<table><thead><tr><th>숫자 예</th><th class="r">결과</th></tr></thead><tbody>
+<tr><td>(2, 1)을 30°</td><td class="r">(1.232, 1.866)</td></tr>
+<tr><td>(3, 4)를 90°</td><td class="r">(−4, 3)</td></tr>
+<tr><td>복소수: (0.866 + 0.5i)(2 + i)</td><td class="r">1.232 + 1.866i</td></tr>
+</tbody></table>
+<h3>3D: 축 하나 기준 회전 3개</h3>
+<div class="eq">Rz(θ) = [[cos, −sin, 0], [sin, cos, 0], [0, 0, 1]]
+Rx(θ) = [[1, 0, 0], [0, cos, −sin], [0, sin, cos]]
+Ry(θ) = [[cos, 0, sin], [0, 1, 0], [−sin, 0, cos]]   ← −sin이 왼쪽 아래</div>
+<p>외우지 말고 θ = 0°, 90°를 넣어 칸마다 다시 만든다. 축 순서 x → y → z → x.</p>
+<div class="trap"><b>헷갈렸던 점</b><ul>
+<li>사분면마다 다른 공식이 아니다. 부호는 cos, sin 값 안에 있다(cos 120° = −0.5).</li>
+<li>y = x 거울 <code>[[0,1],[1,0]]</code>은 회전이 아니다. 오른손 ↔ 왼손은 회전만으로 못 간다.</li>
+<li>3D 회전은 순서를 바꾸면 결과가 다르다. Rz(90°) 다음 Rx(90°): (1,0,0) → (0,0,1), 반대 순서 → (0,1,0).</li>
+</ul></div>
+</section>
+
+<section class="ch" id="c5">
+<div class="hd"><span class="n">5</span><h2>쿼터니언</h2><span class="st ok">배움·z축 증명</span></div>
+<p class="one">칸 4개짜리 숫자. 축 a로 θ 도는 회전은 절반 각도로 만든다.</p>
+<div class="eq">i² = j² = k² = ijk = −1      ij = k,  ji = −k   (고리 i→j→k→i)
+q = ( cos(θ/2),  sin(θ/2)·a )      순서 (w, x, y, z)
+점 v 돌리기:  q · v · q*        q* = (w, −x, −y, −z)
+두 번 돌리기: (a·b) 로 돌림 = b 먼저, 그다음 a</div>
+<table><thead><tr><th>숫자 예</th><th class="r">q (w, x, y, z)</th></tr></thead><tbody>
+<tr><td>y축 90°</td><td class="r">(0.707, 0, 0.707, 0)</td></tr>
+<tr><td>x축 18° = 0.314 rad</td><td class="r">(0.988, 0.156, 0, 0)</td></tr>
+<tr><td>안 돌림</td><td class="r">(1, 0, 0, 0)</td></tr>
+</tbody></table>
+<p>왜 절반인가: q로 한 번, q*로 한 번 감싸서 각도가 두 번 들어간다. cos 90° + sin 90°·k로 감쌌더니 180° 돌았다.</p>
+<p class="code">코드(참고 레포): <code>Quaterniond.cs</code> <code>FromAxisAngle</code>(halfAngle = 0.5 × angle), <code>Conjugate</code>, <code>operator *</code>. Unity <code>Quaternion</code>은 float이고 생성자 순서가 (x, y, z, w)다.</p>
+<div class="trap"><b>헷갈렸던 점</b><ul>
+<li>q 만들기(축·각도 → q)와 q로 돌리기(q·v·q*)는 다른 단계다.</li>
+<li>y축 90°를 (0, 0, 1, 0)으로 적으면 절반 각도를 빼먹은 것이라 180° 회전이 된다.</li>
+<li>인스펙터의 (0, 90, 0)은 오일러 각이다. 안에는 쿼터니언으로 저장된다.</li>
+</ul></div>
+</section>
+
+<p class="part">3부. 팔 전체</p>
+
+<section class="ch" id="c6">
+<div class="hd"><span class="n">6</span><h2>정기구학</h2><span class="st ok">배움·증명</span></div>
+<p class="one">관절 각도들로 손끝 위치를 계산한다. 앞 관절 각도가 뒤 링크 방향에 쌓인다.</p>
+<figure>
+<svg viewBox="0 0 430 230" role="img" aria-label="두 링크 팔: 링크1 0.4 m 45도, 링크2 0.2 m 마이너스 45도, 손끝 0.483, 0.283">
+<line x1="30" y1="200" x2="420" y2="200" stroke="currentColor" opacity=".3"/>
+<g stroke="currentColor" stroke-width="5" stroke-linecap="round"><line x1="60" y1="200" x2="173" y2="87"/><line x1="173" y1="87" x2="253" y2="87"/></g>
+<path d="M105 200 A45 45 0 0 0 92 168" fill="none" class="svgacc" stroke-width="2"/>
+<g fill="var(--panel)" stroke="currentColor" stroke-width="2.5"><circle cx="60" cy="200" r="8"/><circle cx="173" cy="87" r="8"/></g>
+<circle cx="253" cy="87" r="6" class="svgaccf"/>
+<g fill="currentColor" font-size="13">
+<text x="110" y="190" class="svgaccf">θ₁ 45°</text>
+<text x="60" y="224" text-anchor="middle">관절 1 (0, 0)</text>
+<text x="173" y="68" text-anchor="middle">팔꿈치 (0.283, 0.283)</text>
+<text x="262" y="92">손끝 (0.483, 0.283)</text>
+<text x="200" y="110">θ₁+θ₂ = 0°</text>
+</g>
+</svg>
+<figcaption>링크 2 방향 = θ₁ + θ₂. 손끝 위치 = 팔꿈치 위치 + 링크 2 벡터.</figcaption>
+</figure>
+<div class="eq">팔꿈치 = (L₁·cos θ₁, L₁·sin θ₁)
+손끝  = 팔꿈치 + (L₂·cos(θ₁+θ₂), L₂·sin(θ₁+θ₂))</div>
+<div class="trap"><b>헷갈렸던 점</b><ul>
+<li>벡터(화살표)와 위치(원점 기준)는 다르다. (0.3, 0)은 링크 2 벡터였고 손끝 위치는 팔꿈치를 더한 (0.3, 0.3)이었다.</li>
+<li>θ₂는 링크 1에서 잰다. 그래서 링크 2 방향이 θ₁ + θ₂다.</li>
+</ul></div>
+</section>
+
+<section class="ch" id="c7">
+<div class="hd"><span class="n">7</span><h2>중력 토크</h2><span class="st ok">배움·증명</span></div>
+<p class="one">관절 i는 자기 바깥쪽(손 쪽) 몸통 전부의 무게를 든다.</p>
+<div class="eq">τᵢ = Σ (관절 i 바깥 링크 k)  −mₖ · g · (cₖ,ₓ − pᵢ,ₓ)
+   i = 어느 관절의 토크 (고정),  k = 어느 링크의 무게 (Σ 안에서 바뀜)
+   빼는 건 전부 pᵢ,ₓ.  각 항에는 자기 질량 하나만</div>
+<table><thead><tr><th>Panda q_ready (N·m)</th><th class="r">손 계산 (2D)</th><th class="r">Unity</th></tr></thead><tbody>
+<tr><td>τ₂</td><td class="r">−3.9921</td><td class="r">−3.9937</td></tr>
+<tr><td>τ₄</td><td class="r">−22.0287</td><td class="r">+22.030</td></tr>
+<tr><td>τ₆</td><td class="r">−2.2786</td><td class="r">+2.2799</td></tr>
+</tbody></table>
+<p>크기는 0.1% 안에서 맞았다. 부호 차이는 관절마다 + 방향(핀 화살표)이 달라서다. <code>GetJointGravityForces</code> = 중력을 버티려고 관절이 내야 하는 토크.</p>
+<div class="trap"><b>헷갈렸던 점</b><ul>
+<li>τ₁을 구할 때 τ₂ 값을 재사용하면 안 된다. 팔 길이를 p₁부터 다시 잰다.</li>
+<li>질량을 다 더해서 한 번에 곱하지 않는다.</li>
+</ul></div>
+</section>
+
+<section class="ch" id="c8">
+<div class="hd"><span class="n">8</span><h2>자코비안</h2><span class="st ok">배움·직접 잼</span></div>
+<p class="one">"관절 하나를 조금 돌리면 손끝이 어디로 가나"를 관절마다 모은 표.</p>
+<figure>
+<svg viewBox="0 0 380 240" role="img" aria-label="관절에서 본 손끝이 a, b이면, 관절을 반시계로 돌릴 때 손끝은 마이너스 b, a 방향으로 간다">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<line x1="60" y1="200" x2="220" y2="130" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a3)"/>
+<path d="M235 166 A175 175 0 0 0 214 98" fill="none" stroke="currentColor" opacity=".3"/>
+<line x1="220" y1="130" x2="185" y2="50" class="svgacc" stroke-width="3" marker-end="url(#a3)"/>
+<circle cx="60" cy="200" r="8" fill="var(--panel)" stroke="currentColor" stroke-width="2.5"/>
+<circle cx="220" cy="130" r="6" fill="currentColor"/>
+<g fill="currentColor" font-size="13">
+<text x="60" y="226" text-anchor="middle">관절</text>
+<text x="228" y="140">손끝</text>
+<text x="130" y="186">(a, b) = 손끝 − 관절</text>
+<text x="196" y="44" class="svgaccf">θ · (−b, a)</text>
+</g>
+</svg>
+<figcaption>움직이는 방향은 (a, b)에 직각이다. (a, b)를 90° 돌린 것 = (−b, a).</figcaption>
+</figure>
+<div class="eq">2D:  칸 = (−b, a)              Δ손끝 ≈ 칸 × θ   (θ 작을 때)
+3D:  칸ᵢ = 핀ᵢ × (손끝 − 관절ᵢ)   (외적)
+여러 관절:  Δp = 칸₁·θ₁ + 칸₂·θ₂ + …</div>
+<table><thead><tr><th>Panda (Unity 월드, q_ready)</th><th class="r">칸</th></tr></thead><tbody>
+<tr><td>j1</td><td class="r">(−0.3069, 0, 0)</td></tr>
+<tr><td>j2</td><td class="r">(0, −0.3069, 0.1539)</td></tr>
+<tr><td>j4</td><td class="r">(0, 0.4720, 0.1279)</td></tr>
+<tr><td>해석 vs 수치 (δ 0.01 rad)</td><td class="r">차이 0.29~0.52%</td></tr>
+</tbody></table>
+<p>해석 = 지금 자세에서 외적으로 계산(로봇 안 움직임, IK에 씀). 수치 = 실제로 0.01 rad 돌려서 (p₁ − p₀) ÷ 0.01(가정 검사용).</p>
+<p class="code">코드: <code>PandaStand.cs</code> 123줄 핀 = <code>-joints[i].transform.up</code>, 135줄 <code>Vector3.Cross(pin, tcpPos - jointPos)</code>.</p>
+<div class="trap"><b>헷갈렸던 점</b><ul>
+<li>칸은 위치가 아니라 1 rad당 손끝 이동이다. j1을 0.1 rad 돌리면 −x로 0.03069 m.</li>
+<li>도는 축(핀)과 지금 순간 가는 방향(칸)은 다르다. 손끝은 핀 방향으로는 안 움직인다.</li>
+<li>Transform은 다음 물리 스텝에 바뀐다. 각도를 놓은 바로 다음 줄에서 읽으면 옛 위치다.</li>
+</ul></div>
+</section>
+
+<section class="ch" id="c9">
+<div class="hd"><span class="n">9</span><h2>DLS IK</h2><span class="st rc">레시피만 (3D 분모 증명은 미룸)</span></div>
+<p class="one">자코비안을 거꾸로 읽어서 "손끝을 Δp 옮기려면 관절을 얼마나?"를 구한다. λ는 브레이크다.</p>
+<div class="eq">관절 1개:  θ = 칸 × Δp ÷ (칸² + λ²)        λ = 0 이면 그냥 Δp ÷ 칸
+Panda:   ① 분모 = Σ (칸ᵢ 곱셈표) + λ²·I   (3×3)
+         ② y = 분모⁻¹ · Δp
+         ③ θᵢ = 칸ᵢ · y   (내적, 관절마다)
+목표 각도 = 실제 각도 + θ</div>
+<table><thead><tr><th>관절 1개, Δp = 0.01, λ = 0.01</th><th class="r">λ 없음</th><th class="r">DLS</th></tr></thead><tbody>
+<tr><td>칸 0.5 (보통 자세)</td><td class="r">0.02</td><td class="r">0.019992</td></tr>
+<tr><td>칸 0.001 (쭉 펴짐)</td><td class="r">10 rad (573°)</td><td class="r">0.099</td></tr>
+</tbody></table>
+<p>분모에 늘 같은 λ² = 0.0001을 더한다. 칸²가 0.25면 거의 차이가 없고, 0.000001이면 101배 커져서 θ가 작아진다.</p>
+<table><thead><tr><th>IK 도달 오차 (Unity 월드)</th><th class="r">λ 0.01</th><th class="r">λ 0.1</th></tr></thead><tbody>
+<tr><td>+z 5 cm</td><td class="r">6.4 μm</td><td class="r">6.8 μm</td></tr>
+<tr><td>+z 20 cm</td><td class="r">10.1 μm</td><td class="r">9.3 μm</td></tr>
+<tr><td>+y 5 cm</td><td class="r">6.1 μm</td><td class="r">6.5 μm</td></tr>
+<tr><td>+z 100 cm (못 닿는 곳)</td><td class="r">안 멈춤</td><td class="r">368.5 mm, 멈춤</td></tr>
+</tbody></table>
+<p class="code">코드: <code>PandaStand.cs</code> <code>BuildDenominator</code>(155줄 대각선 <code>lambda*lambda</code>), 165줄 <code>inverse.MultiplyVector</code>, 172줄 <code>Vector3.Dot</code>, 92줄 목표 = <code>jointPosition[0] + thetas[i]</code>. λ는 <code>panda-stand.json</code> 0.1.</p>
+<div class="trap"><b>헷갈렸던 점</b><ul>
+<li>θ = 칸 × Δp가 아니다. 거꾸로 읽기라 나눈다.</li>
+<li>목표 각도에 θ를 계속 쌓으면 모터 지연 때문에 지나친다. 실제 각도에 θ를 더한다.</li>
+<li>첫 <code>FixedUpdate</code>의 Transform은 <code>Start</code> 전 옛 자세다.</li>
+<li>지금 IK는 위치 3줄만 맞춘다. 그래서 손 방향은 아무렇게나 된다(손이 18° 기울어짐) → 11장.</li>
+</ul></div>
+</section>
+
+<section class="ch" id="c10">
+<div class="hd"><span class="n">10</span><h2>그리퍼: 힘 제어와 contactOffset</h2><span class="st me">측정</span></div>
+<p class="note">진도 기록에는 아직 없고, 커밋 메시지와 지난 세션 메모에서 가져왔다.</p>
+<p class="one">손가락은 위치 목표가 아니라 힘(±35 N)으로 민다. 충돌은 표면보다 contactOffset만큼 먼저 시작된다.</p>
+<figure>
+<svg viewBox="0 0 520 210" role="img" aria-label="위에서 본 모습: 손가락 안쪽 면은 블록 중심에서 블록 폭 절반 0.025에 두 offset 0.006을 더한 0.031에서 멈춘다">
+<line x1="260" y1="20" x2="260" y2="190" stroke="currentColor" opacity=".35" stroke-dasharray="3 4"/>
+<rect x="135" y="55" width="250" height="90" fill="var(--eq)" stroke="currentColor" stroke-width="2"/>
+<rect x="110" y="30" width="300" height="140" fill="none" class="svgacc" stroke-dasharray="5 4"/>
+<rect x="60" y="45" width="45" height="110" fill="currentColor" opacity=".8"/>
+<rect x="415" y="45" width="45" height="110" fill="currentColor" opacity=".8"/>
+<g fill="currentColor" font-size="13" text-anchor="middle">
+<text x="260" y="104">블록 (폭 0.05)</text>
+<text x="82" y="178">손가락 1</text><text x="438" y="178">손가락 2</text>
+<text x="197" y="200">폭/2 0.025</text>
+<text x="350" y="22" class="svgaccf">블록 offset 0.005</text>
+</g>
+<line x1="135" y1="188" x2="260" y2="188" stroke="currentColor"/>
+</svg>
+<figcaption>손가락 offset 0.001 + 블록 offset 0.005 → 처음 막히는 곳 f = 0.025 + 0.006 = 0.031. 5번 다 예측과 같았다.</figcaption>
+</figure>
+<div class="eq">처음 막히는 곳  f = 블록 폭/2 + (손가락 offset + 블록 offset)
+f₁ + f₂ = 두 손가락 간격 (블록이 치우쳐도 합은 같다)
+닫히는 시간 ≈ 거리 ÷ 종단 속도 = 0.04 ÷ 0.05 = 0.8 s (실측 0.80 s)</div>
+<p class="code">코드: <code>Gripper.cs</code> 42·49줄 <code>jointForce = ±gripForceN</code>. 설정 <code>gripper.json</code>(35 N, damping 700, offset 0.001), <code>block.json</code>(0.005).</p>
+<div class="trap"><b>남은 문제</b><ul>
+<li>기본 offset 0.01이면 손가락끼리 간격 2 cm에서 막혔다(0.01 × 2).</li>
+<li>계속 누르면 offset을 넘어 블록 면까지 들어간다(간격 49.9 mm). 이유는 모른다.</li>
+<li>닿는 순간 블록이 튐(±25 mm, 최대 21°), 쥔 채로 1 mm/s 미끄러짐, 손 18° 기울어짐.</li>
+</ul></div>
+</section>
+
+<p class="part">4부. 지금 하고 있는 것</p>
+
+<section class="ch" id="c11">
+<div class="hd"><span class="n">11</span><h2>방향 오차: 회전 벡터</h2><span class="st nw">오늘 · 12/10</span></div>
+<p class="one">"18° 기울었다"를 IK가 쓸 수 있는 숫자 3개로 만든다. 축 × 각도.</p>
+<figure>
+<svg viewBox="0 0 460 200" role="img" aria-label="회전 벡터: 방향은 돌리는 축, 길이는 돌리는 각도 라디안">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<line x1="40" y1="110" x2="420" y2="110" stroke="currentColor" opacity=".35"/>
+<line x1="80" y1="110" x2="330" y2="110" class="svgacc" stroke-width="5" marker-end="url(#a4)"/>
+<path d="M200 70 A22 40 0 1 1 196 150" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#a4)"/>
+<g fill="currentColor" font-size="13">
+<text x="424" y="114">x</text>
+<text x="205" y="180" text-anchor="middle">이 축을 중심으로 돈다</text>
+<text x="80" y="96">방향 = 축 (1, 0, 0)</text>
+<text x="250" y="96" class="svgaccf">길이 = θ = 0.314</text>
+<text x="230" y="40" text-anchor="middle" font-weight="700">회전 벡터 (0.314, 0, 0) = x축으로 18°</text>
+</g>
+</svg>
+<figcaption>위치 차이 (0.02, 0, 0)이 "얼마나 + 어느 쪽"을 담듯, 회전 벡터는 "몇 도 + 어느 축"을 담는다.</figcaption>
+</figure>
+<div class="eq">회전 벡터 = 축 a × 각도 θ (rad)          (0, 0, 1)으로 0.5 rad → (0, 0, 0.5)
+거꾸로:   (0, 0.4, 0) → 축 (0, 1, 0), 각도 0.4 rad
+IK가 0으로 만들 것 = 위치 차이 3개 + 방향 차이 3개 = 6개</div>
+<h3>지금·목표 쿼터니언에서 회전 벡터 구하기</h3>
+<table class="stack"><thead><tr><th>단계</th><th>식</th><th>숫자 예 (q_c = x축 18°, q_t = 안 돌림)</th></tr></thead><tbody>
+<tr><td>0. 차이</td><td>r = q_t · q_c⁻¹  (q_c⁻¹ = q_c*)</td><td>(1,0,0,0)·(0.988, −0.156, 0, 0) = (0.988, −0.156, 0, 0)</td></tr>
+<tr><td>0-1. 짧은 길</td><td>w &lt; 0이면 네 칸 부호를 모두 뒤집기</td><td>(−0.988, 0.156, 0, 0) → (0.988, −0.156, 0, 0)</td></tr>
+<tr><td>1. 각도</td><td>θ = 2·acos(w)</td><td>2 × acos(0.98770) = 0.314</td></tr>
+<tr><td>1-1. 작으면 끝</td><td>θ &lt; 1e-6 → (0, 0, 0)</td><td>0 ÷ 0 = NaN을 피한다</td></tr>
+<tr><td>2. 축</td><td>a = (x, y, z) ÷ sin(θ/2)</td><td>(−0.156, 0, 0) ÷ 0.156 = (−1, 0, 0)</td></tr>
+<tr><td>3. 회전 벡터</td><td>a × θ</td><td>(−0.314, 0, 0) = 반대로 18° 돌려라</td></tr>
+</tbody></table>
+<p>왜 오른쪽에 곱하나: r · q_c = q_t의 양변 오른쪽에 q_c⁻¹를 곱하면 q_c · q_c⁻¹가 붙어서 사라진다. 왼쪽에 곱하면 r이 가운데 끼어서 안 사라진다.</p>
+<table><thead><tr><th>헷갈리는 숫자들</th><th>뜻</th></tr></thead><tbody>
+<tr><td class="r">18</td><td>각도 (도)</td></tr>
+<tr><td class="r">0.314</td><td>같은 각도 라디안 = θ</td></tr>
+<tr><td class="r">0.157</td><td>θ/2</td></tr>
+<tr><td class="r">0.156</td><td>sin(θ/2). 작은 각도라 θ/2와 거의 같을 뿐 다른 숫자</td></tr>
+<tr><td class="r">0.988</td><td>cos(θ/2) = 쿼터니언 w</td></tr>
+</tbody></table>
+<div class="trap"><b>헷갈렸던 점</b><ul>
+<li>acos를 계산기 도 모드로 하면 8.885(θ/2를 도로)가 나온다. ×2도 빠뜨리면 안 된다. 검산: 회전 벡터 길이 = 각도라 어떤 칸도 θ보다 클 수 없다.</li>
+<li>342° 도는 것 = 반대로 18° 도는 것(360 − 342). q와 −q는 같은 회전이다.</li>
+</ul></div>
+</section>
+
+<section class="ch" id="c12">
+<div class="hd"><span class="n">12</span><h2>다음에 배울 것</h2><span class="st me">아직 안 배움</span></div>
+<p class="one">방향 오차는 구했다. 이제 "관절을 돌리면 손 방향이 얼마나 바뀌나"가 필요하다.</p>
+<table class="stack"><thead><tr><th>순서</th><th>할 것</th><th>왜</th></tr></thead><tbody>
+<tr><td>12-1</td><td>각속도 ω: 방향 = 도는 축, 길이 = rad/s</td><td>손이 얼마나 빨리, 어느 축으로 도는지</td></tr>
+<tr><td>12-2</td><td>자코비안 아래 3줄: 관절 i 열 = 그 관절의 핀 aᵢ</td><td>위치 3줄 + 방향 3줄 = 6×7</td></tr>
+<tr><td>12-3</td><td>6×7 DLS: 분모가 6×6이 된다</td><td>위치와 방향을 같이 맞춤</td></tr>
+<tr><td>12-4</td><td>코드 (<code>PandaStand.cs</code>)와 손 기울기 다시 재기</td><td>18°가 0°에 가까워지는지</td></tr>
+</tbody></table>
+<h3>미뤄 둔 숙제</h3>
+<ul>
+<li>DLS 3D 분모 증명: 왜 관절들의 칸 곱셈표를 더하나</li>
+<li>오버슈트·정착 시간 공식 (수업 2에서 유도 없이 나옴)</li>
+<li>5-8 Unity ↔ ROS 쿼터니언 변환, 오일러 각과 짐벌락</li>
+<li>한 스텝 처짐 3 μm의 원인</li>
+</ul>
+</section>
+
+<p class="note" style="max-width:820px;margin:20px auto 0">출처: ai-lab-unity <code>docs/personalDocs/curriculum.md</code> 진도 기록(수업 1~19), panda-teleop-lab 커밋 메시지, 12/10 수업. 12/9 이후 수업(키보드, 도달 오차, 그리퍼)은 진도 기록에 없어 커밋 메시지에서 가져왔다.</p>
+</main>
+</body>
+</html>
