@@ -159,6 +159,22 @@ public class PandaStand : MonoBehaviour
         
         return table;
     }
+    
+    private static void ComputeY(float[,] d, float[] e, float[] y)
+    {
+        for (int k = 0; k < d.GetLength(0)-1; k++)
+        {
+            for (int i = k + 1; i < d.GetLength(0); i++)
+            {
+                float factor = d[i, k] / d[k, k];
+                e[i] -= factor * e[k];
+                for (int j = k; j < d.GetLength(1); j++)
+                {
+                    d[i, j] -= factor * d[k, j];
+                }
+            }
+        }
+    }
 
     private static Vector3 ComputeY(Matrix4x4 denominator, Vector3 deltaP)
     {
