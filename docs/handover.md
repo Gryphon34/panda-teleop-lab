@@ -2,7 +2,8 @@
 
 > 작성: 2026-12-15, Claude Code (Opus 5.5)
 > 근거: 이 저장소의 코드·씬·설정 파일, `README.md`, `CLAUDE.md`, `docs/` 문서, git 커밋 24개, Claude 메모리, ai-lab-unity의 `docs/personalDocs/curriculum.md` "진도 기록"(수업 22까지)
-> 표시 규칙: 확인되지 않은 것은 **[확인 필요]**, Claude가 제안만 한 것은 **[제안·미적용]**, 문서에 계획만 있는 것은 **[기획·미구현]**
+> 표시 규칙: 확인되지 않은 것은 **[확인 필요]**, Claude가 제안만 한 것은 **[제안·미적용]** 또는 **[제안·미검증]**, 문서에 계획만 있는 것은 **[기획·미구현]**
+> 검토: 2026-12-15 오후, 코드 10개·`SampleScene.unity`·설정 JSON 3개·커밋 메시지와 한 줄씩 대조해 고침 (`ReachTest` 오브젝트 상태, 처짐 수치, 5.9 mm 가설, 참고 레포 파일 위치)
 
 ---
 
@@ -203,7 +204,7 @@ flowchart LR
 | `Cube` | `Block`, `Rigidbody`(0.1 kg), BoxCollider | 블록 5 cm 정육면체, 위치 (0, 0.034, 0.49) |
 | `PandaStand` | `PandaStand` | |
 | `Gripper` | `Gripper` | |
-| `ReachTest` | `ReachTest` | 컴포넌트는 켜져 있지만 코드상 동작 안 함 |
+| `ReachTest` | `ReachTest` | **오브젝트 자체가 꺼져 있음**(Hierarchy 체크 해제, 씬 파일 `m_IsActive: 0`). 코드도 `FixedUpdateOff`로 막혀 있어 두 곳 다 되살려야 동작 |
 | `GripTeset` (이름 오타) | `GripTest` | **켜져 있음** → Play 시 자동 실험 |
 | `Plane`, `Main Camera`, `Directional Light`, `Global Volume` | | |
 
@@ -232,7 +233,7 @@ flowchart LR
 | 일자 | 내용 | 잰 숫자 |
 |---|---|---|
 | 11/27 | URDF 임포트 (`0d5c7a5`) | |
-| 11/30~12/3 | stiffness·damping, 중력 보상, 처짐 계산, 설정 JSON 읽기 | 처짐·추종 오차 (수치는 curriculum 진도 기록 참고 [확인 필요]) |
+| 11/30~12/3 | stiffness·damping, 중력 보상, 처짐 계산, 설정 JSON 읽기 | 보상 끔: 손끝 처짐 **19.8 mm** (예측 20.6 mm의 0.96배), 관절 오차 j2 −0.0073, j4 0.0370 rad. 보상 켬: 관절 오차 7개 모두 0.0000 rad, 처짐 0.1 mm 미만. 손으로 계산한 중력 토크 τ₂·τ₄·τ₆이 Unity `GetJointGravityForces`와 크기 0.1% 안에서 일치 (curriculum 수업 10·11·13) |
 | 12/7 | 해석 vs 수치 자코비안 비교 (`ede5b8d`) | 일곱 관절 모두 차이 0.3~0.5% |
 | 12/9 | DLS IK 위치 3개 (`284c379`), 키보드 조종 (`88348d4`) | |
 | 12/9 | IK 도달 오차 표, λ를 JSON으로 0.01→0.1 (`282baad`) | 아래 표 |
@@ -271,7 +272,7 @@ IK 도달 오차 표 (위치만 맞추던 IK, `282baad`, Unity 월드, 로봇은
 
 | # | 증상 | 재현 | 추정 원인 | 시도한 것 |
 |---|---|---|---|---|
-| 1 | **방향 포함 IK에서 손끝 위치 오차 약 5.9 mm가 남음** | `GripTeset` 끄고 Play, Goal을 움직여 멈춘 뒤 `goal − tcp` 거리 측정 | **모름.** 12/14 수업 끝에 후보로 든 것: λ, 드라이브 추종, 중력 [확인 필요]. Claude 추가 가설 **[제안·미검증]**: 6×6 분모에서 위치(m)와 방향(rad)을 같은 무게로 섞으므로, 방향 오차를 줄이는 쪽과 위치 쪽이 균형을 이룬 자리일 수 있다 | 아직 없음 |
+| 1 | **방향 포함 IK에서 손끝 위치 오차 약 5.9 mm가 남음** | 재는 방법이 기록에 없음 **[확인 필요]**: 로봇이 멈춘 뒤 잰 것인지, Goal이 움직이는 중(키보드 또는 `GripTest`)에 잰 것인지 모른다. 이걸 먼저 가려야 한다 (9장 1번) | **모름.** 12/14 수업 끝에 든 후보: λ, 드라이브 추종, 중력. 아래 "5.9 mm 후보 정리" 참고 | 아직 없음 |
 | 2 | Play하면 키보드가 안 먹음 | 씬 그대로 Play | `GripTest.Start()`가 `goalKeyboard.enabled = false` | 의도된 동작. 조종하려면 `GripTeset` 끄기 |
 | 3 | 손가락이 기본 설정에서 간격 2 cm에서 막힘, 비대칭으로 움직임 | contactOffset 기본 0.01일 때 | 손가락끼리 contactOffset(0.01×2 = 2 cm)에서 접촉 시작. 손가락2 콜라이더만 끄니 둘 다 0까지 닫힘 | 손가락 contactOffset 0.001로 해결. 비대칭 이유는 미해명 |
 | 4 | 그리퍼가 블록을 계속 누르면 offset을 넘어 블록 면까지 파고듦 | GripTest | 힘 제어 + 접촉 처리 | 관찰만 함 |
@@ -280,6 +281,20 @@ IK 도달 오차 표 (위치만 맞추던 IK, `282baad`, Unity 월드, 로봇은
 | 7 | 도달 불가 목표(+z 100 cm)에서 λ=0.01이면 안 멈춤 | ReachTest 5번째 오프셋 | 특이 자세 근처에서 Δθ 폭주 | λ = 0.1로 멈춤 (368.5 mm 오차) |
 | 8 | 한 스텝 처짐 약 3 μm | 수치 자코비안 측정 | 원인 미확인 [확인 필요] | 곁가지로 미룸 |
 | 9 | `Gripper`가 닫힌 동안 매 스텝 로그 → 콘솔이 넘침 | Space 누르고 있기 | 측정용 임시 로그 | 필요 없으면 지우기 |
+
+### 5.9 mm 후보 정리 **[제안·미검증]** (Claude가 12/15 검토 때 코드를 보고 세운 가설. 하나도 재지 않았다)
+
+먼저 알아 둘 것: 지금 코드에서 로봇이 **완전히 멈춰 있고** 중력 보상이 정확하면, 위치 오차는 0이어야 한다.
+- 이유: 멈춰 있으면 드라이브 힘 = stiffness × (목표 − 실제) = stiffness × Δθ = 0 → Δθ = 0. Δθᵢ = 칸ᵢ · y이고 7관절 칸이 6방향을 다 덮으면(특이 자세가 아니면) Δθ = 0은 y = 0, 즉 e = 0일 때뿐이다
+- 그래서 처음 초안의 가설 "위치와 방향을 같은 무게로 섞어서 균형 잡힌 자리"는 **멈춘 상태의 오차로는 성립하지 않는다** (무게는 가는 길만 바꾸고 도착점은 못 바꾼다). 이 가설은 지웠다
+- 남는 오차가 있다면 **바깥에서 미는 힘**이 있거나 **아직 움직이는 중**이라는 뜻이다
+
+| 후보 | 왜 의심하나 | 예측 숫자 | 확인 방법 |
+|---|---|---|---|
+| A. 움직이는 중에 잼 (드라이브 지연) | 움직이는 동안은 damping × 속도를 stiffness × Δθ가 버텨야 해서 Δθ ≠ 0. 손끝 지연 ≈ (damping ÷ stiffness) × 손끝 속도. 선생님 레포 Scene 02가 같은 현상을 쟀다("목표 위치만 주면 관절마다 (d/k)·q̇만큼 늦는다") | d/k = 50/600 = 0.083 s → `GripTest` 0.05 m/s면 **4.2 mm**, 키보드 0.1 m/s면 **8.3 mm**. 5.9 mm가 이 사이에 있다 | `ReachTest`(25스텝 정지 뒤에 잼)로 다시 재기. 멈춘 뒤 μm로 떨어지면 A가 맞다 |
+| B. 손·손가락이 블록이나 바닥에 닿음 | `GripTest`는 `graspHeightM = 0` → TCP를 블록 가운데까지 내린다. 손이 무언가를 누르면 그 반작용이 바깥 힘이 된다 | 모름 | `GripTeset` 끄고 공중에서 재기 |
+| C. 블록 무게를 보상이 모름 | 쥔 블록(0.1 kg)은 `GetJointGravityForces`에 안 들어간다 | 0.1 kg × 9.81 × 약 0.5 m ≈ 0.5 N·m → ÷ 600 ≈ 0.8 mrad → × 0.5 m = 손끝 **약 0.4 mm**. 5.9 mm를 혼자 설명하기엔 작다 | 블록 없이 재기 |
+| D. λ | λ는 브레이크라 도착 속도를 바꾼다. 멈춘 상태의 도착점은 위 이유로 못 바꾼다 | 멈춘 상태면 영향 없음 | λ 0.1 / 0.05로 `ReachTest` |
 
 제약:
 - `jointForce`를 다음 스텝에 다시 넣지 않으면 남는지 0이 되는지는 **안 재 봤다** (failures.md 12/10). 지금 코드는 매 스텝 다시 넣으니 문제는 없음
@@ -326,6 +341,8 @@ IK 도달 오차 표 (위치만 맞추던 IK, `282baad`, Unity 월드, 로봇은
 ### 문서끼리 안 맞는 곳
 - `CLAUDE.md`의 "아직 안 배운 것: 정기구학, 자코비안, IK"는 낡았다. 진도 기록과 공부 책에는 셋 다 배움/레시피로 되어 있음
 - `docs/smart-factory-plan.md`, `production-plan.md`의 주차·날짜는 폐기된 것
+- ai-lab-unity `curriculum.md` 진도 기록에 **12/9~10 수업(키보드, IK 도달 오차 표, 그리퍼)이 빠져 있다.** 그 기간 내용은 이 문서 6장과 커밋 `88348d4`, `282baad`, `06e050e`, `d4c938a`, `44b6a52` 메시지가 대신한다
+- curriculum의 1단계 체크리스트(A1~A3, VR 등)는 체크가 안 된 채 남아 있다. 실제 진행은 이 문서 6장이 맞다
 
 ---
 
@@ -334,12 +351,15 @@ IK 도달 오차 표 (위치만 맞추던 IK, `282baad`, Unity 월드, 로봇은
 ### 1. IK 위치 오차 5.9 mm 원인 재기 — 난이도 중
 - 시작 파일: `Scripts/ReachTest.cs`, `StreamingAssets/panda-stand.json`
 - 할 일:
-  1. 씬에서 `GripTeset` 오브젝트 끄기
-  2. `ReachTest.cs`의 `FixedUpdateOff` → `FixedUpdate`로 이름 되돌리고, `Start`의 `goalTransform.position = startGoal + offsets[0];` 주석 풀기
-  3. 로그에 방향 오차(rad)도 같이 찍기 (`PandaStand`의 회전 벡터 길이)
-  4. 한 번에 한 변수만 바꿔 표로: λ (0.1 / 0.05 / 0.01), `useGravityCompensation` 켬/끔, stiffness
-  5. 비교 기준: 위치만 하던 때(μm 수준) vs 지금(5.9 mm)
+  1. 씬에서 `GripTeset` 오브젝트 끄기 (켜져 있으면 `GoalKeyboard`가 꺼지고 Goal을 블록 쪽으로 끌고 간다)
+  2. 씬에서 **`ReachTest` 오브젝트 켜기** (지금 Hierarchy에서 꺼져 있다)
+  3. `ReachTest.cs`의 `FixedUpdateOff` → `FixedUpdate`로 이름 되돌리고, `Start`의 `goalTransform.position = startGoal + offsets[0];` 주석 풀기
+  4. **Play 전에 예측부터 적기**: 7장 "5.9 mm 후보 정리"의 A가 맞다면, 멈춘 뒤 재는 `ReachTest`에서는 μm 수준이 나와야 한다
+  5. Play → Console의 `오차: ...mm` 다섯 줄을 위치만 하던 표(6장)와 나란히 적기
+  6. 멈춘 뒤에도 mm 단위가 남으면: 한 번에 한 변수만 바꿔 표로 — λ (0.1 / 0.05), `useGravityCompensation` 켬/끔, stiffness (600 / 1200). 로그에 방향 오차(rad, `PandaStand`의 `rotationVector.magnitude`)도 같이 찍기
+  7. 멈춘 뒤 μm로 떨어지면: 5.9 mm는 "움직이는 중의 지연"이었다는 뜻 → Goal을 0.05·0.1 m/s로 움직이며 지연을 재서 (damping ÷ stiffness) × 속도 예측(4.2 mm, 8.3 mm)과 비교
 - 결과로 "방향 포함 IK 도달 오차 표"를 커밋 메시지나 docs에 남김
+- 다 쟀으면 `ReachTest`를 다시 끌지, 계속 둘지 정하기 (`GripTest`와 동시에 켜면 둘 다 Goal을 움직여 충돌한다)
 
 ### 2. 키보드로 블록 들어 옮기기 + 성공 판정 — 난이도 중
 - 시작 파일: `Scripts/GripTest.cs` (`liftAfterHold = true`로 먼저 자동 들기 측정), 새 스크립트 `SuccessJudge.cs`(가칭)
@@ -386,7 +406,7 @@ IK 도달 오차 표 (위치만 맞추던 IK, `282baad`, Unity 월드, 로봇은
 |---|---|
 | 키보드 조종 | Hierarchy에서 `GripTeset` 끄기 → Play. W/S = ±z, D/A = ±x, E/Q = ±y, Space 누르는 동안 쥐기 (Game 창 클릭해 포커스) |
 | 자동 쥐기 실험 | `GripTeset` 켜고 Play. Console에 `[GripTest]` 로그 |
-| IK 도달 오차 | 9장 1번 순서대로 `ReachTest` 되살리기 |
+| IK 도달 오차 | 9장 1번 순서대로 `ReachTest` 되살리기 (오브젝트 켜기 + `FixedUpdateOff` 이름 되돌리기 + `Start` 주석 풀기, 세 가지 다) |
 | 처짐·중력 로그 | `PandaStand.FixedUpdate`의 `//LogState(gravityForces);` 주석 풀기 |
 | 해석 vs 수치 자코비안 | `PandaStand.Start`의 `//StartCoroutine(MeasureNumericJacobian());` 주석 풀기 |
 | 값 바꾸기 | `Assets/StreamingAssets/*.json` 수정 후 다시 Play (코드 수정 불필요) |
@@ -421,6 +441,21 @@ IK 도달 오차 표 (위치만 맞추던 IK, `282baad`, Unity 월드, 로봇은
 | 쿼터니언 → 회전 벡터 | w < 0이면 네 칸 부호 뒤집기(짧은 길), θ = 2·acos(w), 축 = (x,y,z) ÷ sin(θ/2) | 차이 r = q_목표 · q_현재⁻¹ |
 | 가우스 소거 | 연립방정식 d·y = e를 위에서 아래로 0 만들고(소거), 아래부터 거꾸로 대입 | factor = d[i,k] / d[k,k] |
 | contactOffset | 콜라이더가 실제로 닿기 전 이 거리부터 접촉 계산 시작. 양쪽 합만큼 떨어져서 멈춤 | |
+
+### 막혔을 때 먼저 읽을 참고 레포 파일 (ai-lab-unity, 읽기만)
+경로 앞부분 `C:\Users\vr9th\Documents\Unity\ai-lab-unity\` 생략. 읽고 이해한 뒤 내 손으로 다시 쓴다(방식 B). 복사하면 그 자리에 출처·Apache-2.0 표기.
+
+| 막힌 주제 | 파일 |
+|---|---|
+| DLS IK 구현 | `unity/RobotLab/Assets/Scripts/Control/InverseKinematics/Robot/DlsSolver.cs`, `DlsOptionsModel.cs` |
+| IK 이론 근거 | `docs/ik/arm-solver-notes.md` |
+| 움직일 때 추종 지연, 궤적 | `docs/experiments/2026-11-13-joint-trajectory.md`, `unity/RobotLab/Assets/Scripts/Control/Trajectories/` |
+| 중력 보상·서 있기 | `docs/experiments/2026-11-08-robot-stand.md`, `unity/RobotLab/Assets/Scripts/Articulation/Standing/ArticulationStandRig.cs` |
+| 에피소드 기록 형식 (3단계) | `docs/scenes/teleop-spec.md`, `unity/RobotLab/Assets/Scripts/Recording/EpisodeRowDto.cs` (`EpisodeFile` 클래스도 이 파일 안에 있음) |
+| 파지 물리 (3단계 이후) | `docs/experiments/2026-11-14-pick-grasp.md` |
+| 내 수업 진도·용어장 | `docs/personalDocs/curriculum.md` |
+
+`Assets/Plugins/RootMotion/`은 재배포 불가 에셋이라 열지도 읽지도 않는다.
 
 ### 막혔을 때 검색 키워드
 - `Unity ArticulationBody xDrive target degrees`, `ArticulationBody GetJointGravityForces`, `ArticulationReducedSpace jointPosition`
@@ -473,18 +508,19 @@ PandaStand.cs: q_ready 세우기, 드라이브(stiffness 600, damping 50), 중�
 GoalKeyboard.cs: WASDQE로 Goal 이동 0.1 m/s, Space=쥐기
 Gripper.cs: 손가락 jointForce ±35 N, damping 700, contactOffset 0.001
 Block.cs: 블록 contactOffset 0.005
-ReachTest.cs: IK 도달 오차 실험(지금 FixedUpdateOff로 꺼 둠)
+ReachTest.cs: IK 도달 오차 실험(지금 씬 오브젝트도 꺼져 있고 코드도 FixedUpdateOff로 막아 둠)
 GripTest.cs: 자동 쥐기 실험(씬의 GripTeset 오브젝트, 지금 켜져 있어 GoalKeyboard를 끔)
 
 [진행]
 1단계(URDF, 중력 보상, 처짐, JSON) 끝. 2단계: DLS IK(위치+방향)·키보드 끝, VR 미착수(헤드셋 없음).
 3단계: 그리퍼·자동 쥐기만. 기록·재생·성공 판정·시드 미착수.
-측정: 위치만 IK 도달 오차 6~10 μm. 방향 추가 후 방향 오차 18°→0.001 rad, 그러나 위치 오차 약 5.9 mm(원인 미확인).
+측정: 위치만 IK 도달 오차 6~10 μm(멈춘 뒤 잼). 방향 추가 후 방향 오차 18°→0.001 rad, 그러나 위치 오차 약 5.9 mm(원인 미확인, 멈춘 뒤 잰 건지 움직이는 중에 잰 건지 기록 없음).
+가설(미검증): 멈춘 상태에서 중력 보상이 정확하면 오차는 0이어야 하므로(Δθ=0 ⇔ e=0), 5.9 mm는 움직이는 중의 드라이브 지연((damping/stiffness)×손끝 속도 = 0.083 s × 0.05~0.1 m/s = 4.2~8.3 mm)이거나 손이 블록·바닥에 닿은 바깥 힘일 수 있다.
 배운 것: 회전행렬, 쿼터니언, 드라이브, 중력 보상, 정기구학, 자코비안, DLS(1관절 증명, 6×6은 레시피), 회전 벡터, 가우스 소거.
 안 배운 것: 6×6 분모 증명, 각속도는 개념만.
 
 [다음 할 일]
-1) 5.9 mm 위치 오차 원인 재기(λ, 중력 보상, stiffness를 하나씩 바꿔 표)
+1) 5.9 mm 위치 오차 원인 재기: 먼저 ReachTest(멈춘 뒤 잼)로 다시 재서 지연인지 가르고, 남으면 λ·중력 보상·stiffness를 하나씩 바꿔 표
 2) 블록 들어 옮기기 + 성공 판정  3) 에피소드 .jsonl 기록  4) 재생 일치도  5) 시드 설정 JSON
 6) Panda 10대 그대로 재생 기준선  7) VR  → 이후 README 단계 4~9(시연 증강, 카메라 합성 데이터, 정책 학습, Isaac Lab)
 
